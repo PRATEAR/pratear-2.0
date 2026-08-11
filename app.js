@@ -1,0 +1,219 @@
+(() => {
+  const rawProducts = Array.isArray(window.PRATEAR_PRODUCTS) ? window.PRATEAR_PRODUCTS : [];
+  const normalizeText = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function storefrontCategory(product){
+    const name = normalizeText(product.name);
+    if (/^pingente\b/.test(name)) return null;
+    return product.category || null;
+  }
+  const products = rawProducts.map(p => ({...p, category: storefrontCategory(p)})).filter(p => p.category);
+  const $ = (id) => document.getElementById(id);
+  const brl = (v) => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+  const phone = '5563981299391';
+  let activeCategory = null;
+  let currentProduct = null;
+  let cart = loadCart();
+
+  const categoryOrder = ['Brincos','Colares','Anéis','Pulseiras','Conjuntos','Infantil','Masculino','Piercings','Tornozeleiras','Acessórios'];
+  const categories = categoryOrder.filter(c => products.some(p => p.category === c));
+  if (activeCategory && !categories.includes(activeCategory)) activeCategory = null;
+
+  function loadCart(){
+    try { return JSON.parse(localStorage.getItem('pratear_cart_v1')) || []; }
+    catch { return []; }
+  }
+  function saveCart(){ localStorage.setItem('pratear_cart_v1', JSON.stringify(cart)); updateCartUI(); }
+  function validImage(p){ return (p.images && p.images[0]) || 'logo.png'; }
+  function isSale(p){ return Number(p.regularPrice) > Number(p.price); }
+  function available(p){ return Number(p.stock) > 0; }
+
+  function productCard(p){
+    return `<article class="card" role="button" tabindex="0" data-product="${esc(p.id)}" aria-label="Abrir ${esc(p.name)}">
+      <div class="photo"><img loading="lazy" src="${esc(validImage(p))}" alt="${esc(p.name)}" onerror="this.src='logo.png';this.style.objectFit='contain';this.style.padding='22%';">
+      <span class="badge">${esc(p.category)}</span>${isSale(p)?'<span class="badge sale">Oferta</span>':''}${!available(p)?'<span class="soldout">Indisponível</span>':''}</div>
+      <h3>${esc(p.name)}</h3>
+      <div class="price-row"><div class="price">${brl(p.price)}</div>${isSale(p)?`<div class="regular">${brl(p.regularPrice)}</div>`:''}</div>
+    </article>`;
+  }
+
+  function bindCards(container){
+    container.querySelectorAll('[data-product]').forEach(el => {
+      const open = () => openProduct(el.dataset.product);
+      el.addEventListener('click', open);
+      el.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();open();} });
+    });
+  }
+
+  function renderFeatured(){
+    // Coleção Aura — seleção criada para o lançamento da Pratear.
+    const auraIds = ['5157305','5157288','5157267','5157297','5157319','5157317','5157263','5157293','5157245','5157303','5157295','5157308','5157256','5157298'];
+    const featured = auraIds.map(id => products.find(p => String(p.id) === id)).filter(Boolean).filter(available);
+    $('featured').innerHTML = featured.map(productCard).join('');
+    bindCards($('featured'));
+  }
+  function renderCategories(){
+    $('categories').innerHTML = categories.map(c=>`<button class="chip ${c===activeCategory?'active':''}" data-category="${esc(c)}" aria-expanded="${c===activeCategory?'true':'false'}">${esc(c)}</button>`).join('');
+    $('categories').querySelectorAll('[data-category]').forEach(btn=>btn.addEventListener('click',()=>{
+      activeCategory = btn.dataset.category;
+      $('catalogContent').hidden = false;
+      $('categoryHint').hidden = true;
+      $('busca').value = '';
+      $('sort').value = 'featured';
+      renderCategories();
+      renderProducts();
+      setTimeout(() => $('catalogContent').scrollIntoView({behavior:'smooth', block:'start'}), 50);
+    }));
+  }
+  function filteredProducts(){
+    if (!activeCategory) return [];
+    const q = $('busca').value.toLowerCase().trim();
+    let list = products.filter(p => p.category===activeCategory && (!q || `${p.name} ${p.description||''} ${p.sku||''}`.toLowerCase().includes(q)));
+    const sort = $('sort').value;
+    if(sort==='price-asc') list.sort((a,b)=>a.price-b.price);
+    if(sort==='price-desc') list.sort((a,b)=>b.price-a.price);
+    if(sort==='name') list.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+    return list;
+  }
+  function renderProducts(){
+    const list = filteredProducts();
+    $('resultCount').textContent = `${list.length} ${list.length===1?'joia':'joias'}`;
+    $('products').innerHTML = list.length ? list.map(productCard).join('') : '<div class="empty">Nenhuma joia encontrada.</div>';
+    bindCards($('products'));
+  }
+
+  function openOverlay(){ $('overlay').classList.add('open'); document.body.classList.add('no-scroll'); }
+  function syncOverlay(){
+    const any = $('modal').classList.contains('open') || $('cartDrawer').classList.contains('open') || $('mobilePanel').classList.contains('open');
+    $('overlay').classList.toggle('open', any); document.body.classList.toggle('no-scroll', any);
+  }
+  function openProduct(id){
+    const p = products.find(x => String(x.id)===String(id)); if(!p) return;
+    currentProduct = p;
+    $('modalImage').src = validImage(p); $('modalImage').alt = p.name;
+    $('modalName').textContent = p.name; $('modalCategory').textContent = p.category || 'Pratear';
+    $('modalPrice').textContent = brl(p.price); $('modalRegular').textContent = isSale(p) ? brl(p.regularPrice) : '';
+    $('modalDesc').textContent = p.description || 'Joia em Prata 925 selecionada pela Pratear.';
+    $('modalMeta').innerHTML = `Prata 925<br>Garantia vitalícia de autenticidade${p.sku?`<br>SKU: ${esc(p.sku)}`:''}`;
+    $('thumbs').innerHTML = (p.images||[]).map(u=>`<img src="${esc(u)}" alt="${esc(p.name)}" onerror="this.style.display='none'">`).join('');
+    $('thumbs').querySelectorAll('img').forEach(img=>img.addEventListener('click',()=>{$('modalImage').src=img.src;}));
+    const variants = Array.isArray(p.variants) ? p.variants.filter(Boolean) : [];
+    $('variantField').hidden = variants.length===0;
+    $('variantSelect').innerHTML = variants.length ? `<option value="">Selecione</option>${variants.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')}` : '';
+    $('qtyInput').value = 1; $('qtyInput').max = Math.max(1, Number(p.stock)||1);
+    $('stockNote').textContent = available(p) ? `${p.stock} unidade${Number(p.stock)===1?'':'s'} disponível${Number(p.stock)===1?'':'is'}.` : 'Produto indisponível no momento.';
+    $('addToCart').disabled = !available(p); $('addToCart').textContent = available(p) ? 'Adicionar ao carrinho' : 'Indisponível';
+    $('modal').classList.add('open'); openOverlay();
+  }
+  function closeModal(){ $('modal').classList.remove('open'); currentProduct=null; syncOverlay(); }
+
+  function addCurrentToCart(){
+    if(!currentProduct || !available(currentProduct)) return;
+    const variants = Array.isArray(currentProduct.variants)?currentProduct.variants.filter(Boolean):[];
+    const variant = variants.length ? $('variantSelect').value : '';
+    if(variants.length && !variant){ showToast('Escolha a numeração ou variação.'); $('variantSelect').focus(); return; }
+    let qty = Math.max(1, Number($('qtyInput').value)||1); qty = Math.min(qty, Number(currentProduct.stock)||qty);
+    const key = `${currentProduct.id}::${variant}`;
+    const existing = cart.find(i=>i.key===key);
+    if(existing) existing.qty = Math.min(existing.qty + qty, Number(currentProduct.stock)||existing.qty+qty);
+    else cart.push({key,id:String(currentProduct.id),name:currentProduct.name,sku:currentProduct.sku||'',price:Number(currentProduct.price)||0,image:validImage(currentProduct),variant,qty,stock:Number(currentProduct.stock)||99});
+    saveCart(); closeModal(); openCart(); showToast('Joia adicionada ao pedido.');
+  }
+
+  function cartTotal(){ return cart.reduce((sum,i)=>sum+i.price*i.qty,0); }
+  function updateCartUI(){
+    const count = cart.reduce((s,i)=>s+i.qty,0); $('cartCount').textContent=count; $('cartCount').style.display=count?'grid':'none';
+    if(!cart.length){ $('cartItems').innerHTML='<div class="drawer-empty">Seu carrinho está vazio.<br><small>Escolha suas joias no catálogo.</small></div>'; }
+    else $('cartItems').innerHTML = cart.map(i=>`<div class="cart-item"><img src="${esc(i.image)}" alt="${esc(i.name)}" onerror="this.src='logo.png';this.style.objectFit='contain';this.style.padding='18%'"><div><h4>${esc(i.name)}</h4><small>${i.variant?`Variação: ${esc(i.variant)} · `:''}${i.sku?`SKU: ${esc(i.sku)}`:''}</small><div class="mini-price">${brl(i.price*i.qty)}</div><div class="cart-actions"><button data-dec="${esc(i.key)}">−</button><span>${i.qty}</span><button data-inc="${esc(i.key)}">+</button><button class="remove" data-remove="${esc(i.key)}">remover</button></div></div><div></div></div>`).join('');
+    $('cartSubtotal').textContent = brl(cartTotal()); $('checkoutBtn').disabled = !cart.length;
+    $('cartItems').querySelectorAll('[data-dec]').forEach(b=>b.addEventListener('click',()=>changeQty(b.dataset.dec,-1)));
+    $('cartItems').querySelectorAll('[data-inc]').forEach(b=>b.addEventListener('click',()=>changeQty(b.dataset.inc,1)));
+    $('cartItems').querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>removeItem(b.dataset.remove)));
+  }
+  function changeQty(key,delta){ const i=cart.find(x=>x.key===key); if(!i)return; i.qty=Math.max(1,Math.min(i.stock||99,i.qty+delta)); saveCart(); }
+  function removeItem(key){ cart=cart.filter(i=>i.key!==key); saveCart(); }
+  function openCart(){ $('cartDrawer').classList.add('open'); $('mobilePanel').classList.remove('open'); openOverlay(); }
+  function closeCart(){ $('cartDrawer').classList.remove('open'); syncOverlay(); }
+  function checkout(){
+    if(!cart.length) return;
+    const lines = cart.map((i,idx)=>`${idx+1}. ${i.name}${i.variant?` — variação ${i.variant}`:''}\n   ${i.qty}x ${brl(i.price)} = ${brl(i.price*i.qty)}${i.sku?`\n   SKU: ${i.sku}`:''}`);
+    const msg = `Olá! Montei meu pedido no catálogo da Pratear:\n\n${lines.join('\n\n')}\n\nSubtotal: ${brl(cartTotal())}\n\nGostaria de finalizar a compra. ✨`;
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,'_blank','noopener');
+  }
+  function showToast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>t.classList.remove('show'),2200); }
+  function openMenu(){ $('mobilePanel').classList.add('open'); openOverlay(); }
+  function closeMenu(){ $('mobilePanel').classList.remove('open'); syncOverlay(); }
+
+  $('busca').addEventListener('input',renderProducts); $('sort').addEventListener('change',renderProducts);
+  $('searchBtn').addEventListener('click',()=>{ $('catalogo').scrollIntoView({behavior:'smooth'}); });
+  $('cartBtn').addEventListener('click',openCart); $('mobileCartBtn').addEventListener('click',openCart); $('cartClose').addEventListener('click',closeCart);
+  $('menuBtn').addEventListener('click',openMenu); $('menuClose').addEventListener('click',closeMenu); document.querySelectorAll('[data-close-menu]').forEach(a=>a.addEventListener('click',closeMenu));
+  $('modalClose').addEventListener('click',closeModal); $('addToCart').addEventListener('click',addCurrentToCart); $('checkoutBtn').addEventListener('click',checkout);
+  $('overlay').addEventListener('click',()=>{ closeModal(); closeCart(); closeMenu(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal(); closeCart(); closeMenu(); }});
+
+  renderFeatured(); renderCategories(); updateCartUI();
+})();
+
+
+// Cálculo automático de frete via endpoint seguro /api/frete (SuperFrete).
+const freightForm = document.getElementById('freightForm');
+const freightCep = document.getElementById('freightCep');
+const freightButton = document.getElementById('freightButton');
+const freightResults = document.getElementById('freightResults');
+const safeText = value => String(value ?? '').replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
+const moneyFreight = value => {
+  const n = Number(String(value ?? 0).replace(',', '.'));
+  return Number.isFinite(n) ? n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) : String(value ?? '');
+};
+if (freightCep) {
+  freightCep.addEventListener('input', () => {
+    const digits = freightCep.value.replace(/\D/g, '').slice(0, 8);
+    freightCep.value = digits.length > 5 ? `${digits.slice(0,5)}-${digits.slice(5)}` : digits;
+  });
+}
+function renderFreightOptions(options){
+  if (!freightResults) return;
+  const valid = Array.isArray(options) ? options.filter(o => !o.error && (o.price || o.custom_price || o.discount)) : [];
+  if (!valid.length) {
+    freightResults.innerHTML = '<p class="freight-message">Não encontramos uma opção automática para este CEP. Fale conosco pelo WhatsApp para confirmarmos a melhor forma de envio.</p>';
+    return;
+  }
+  freightResults.innerHTML = `<div class="freight-options">${valid.map(o=>{
+    const name = o.name || o.service || o.company?.name || 'Entrega';
+    const price = o.custom_price || o.price || o.discount || 0;
+    const days = o.custom_delivery_time ?? o.delivery_time ?? o.delivery_range?.max ?? o.delivery_range?.min;
+    return `<article class="freight-option"><div><strong>${safeText(name)}</strong><span>${days ? `Prazo estimado: ${safeText(days)} dia${Number(days)===1?'':'s'}` : 'Prazo informado pela transportadora'}</span></div><b>${moneyFreight(price)}</b></article>`;
+  }).join('')}</div><small class="freight-disclaimer">Valores e prazos fornecidos pela SuperFrete e sujeitos à disponibilidade da transportadora.</small>`;
+}
+if (freightForm) {
+  freightForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const cep = (freightCep?.value || '').replace(/\D/g, '');
+    if (cep.length !== 8) {
+      if (freightResults) freightResults.innerHTML = '<p class="freight-error">Digite um CEP válido com 8 números.</p>';
+      freightCep?.focus();
+      return;
+    }
+    if (window.location.protocol === 'file:') {
+      if (freightResults) freightResults.innerHTML = '<p class="freight-message">O cálculo automático da SuperFrete será testado quando o site estiver publicado com o token seguro. Nesta versão local, o restante da loja funciona normalmente.</p>';
+      return;
+    }
+    freightButton.disabled = true;
+    freightButton.textContent = 'Calculando...';
+    freightResults.innerHTML = '<p class="freight-loading">Buscando as melhores opções de envio...</p>';
+    try {
+      const response = await fetch('/api/frete', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cep})});
+      const data = await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(data?.message || 'Não foi possível calcular o frete.');
+      renderFreightOptions(data);
+    } catch (err) {
+      const msg = safeText(err.message || 'Não foi possível calcular o frete agora.');
+      const wa = encodeURIComponent(`Olá! Gostaria de consultar o frete para o CEP ${freightCep.value}.`);
+      freightResults.innerHTML = `<p class="freight-error">${msg}</p><a class="text-link" target="_blank" rel="noopener" href="https://wa.me/5563981299391?text=${wa}">Consultar pelo WhatsApp →</a>`;
+    } finally {
+      freightButton.disabled = false;
+      freightButton.textContent = 'Calcular frete';
+    }
+  });
+}

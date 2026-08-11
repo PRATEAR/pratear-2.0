@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#56733b">
+<title>Pratear — Sua luz, sua essência</title>
+<meta name="description" content="Joias em Prata 925 para transformar o dia a dia. Conheça o catálogo da Pratear.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="topbar">Prata 925 • Garantia vitalícia de autenticidade • Envio para todo o Brasil</div>
+<header class="site-header">
+  <div class="nav">
+    <div>
+      <button class="iconbtn mobile-only" id="menuBtn" aria-label="Abrir menu">☰</button>
+      <nav class="menu"><a href="#lancamentos">Lançamentos</a><a href="#catalogo">Coleções</a><a href="#loja-fisica">Loja física</a><a href="#essencia">Nossa essência</a></nav>
+    </div>
+    <a class="brand" href="#top" aria-label="Pratear"><img src="assets/simbolo-pratear.png" alt="Símbolo Pratear"><span>PRATEAR</span></a>
+    <div class="tools">
+      <button class="iconbtn" id="searchBtn" aria-label="Buscar">⌕</button>
+      <a class="iconbtn desktop-whatsapp" href="https://wa.me/5563981299391" target="_blank" rel="noopener" aria-label="WhatsApp">◌</a>
+      <button class="iconbtn" id="cartBtn" aria-label="Carrinho">♡<span class="cart-count" id="cartCount">0</span></button>
+    </div>
+  </div>
+</header>
+<main id="top">
+<section class="hero">
+ <div class="hero-inner">
+   <div class="eyebrow">Joias para todos os dias</div>
+   <h1>Sua luz.<br>Sua essência.</h1>
+   <p>Peças marcantes em Prata 925 para transformar o cotidiano e despertar aquela sensação boa de se sentir ainda mais bonita.</p>
+   <a class="btn primary" href="#lancamentos">Conheça a coleção Aura</a>
+ </div>
+</section>
+<section id="lancamentos">
+ <div class="wrap">
+  <div class="section-head"><div><div class="eyebrow">Lançamento</div><h2>Coleção Aura</h2></div><p>Uma seleção de joias com presença, movimento e personalidade — o convite perfeito para descobrir a Pratear.</p></div>
+  <div class="grid" id="featured"></div>
+ </div>
+</section>
+<section id="catalogo">
+ <div class="wrap">
+  <div class="section-head"><div><div class="eyebrow">Nosso catálogo</div><h2>Encontre sua próxima joia</h2></div><p>Pesquise pelo nome, explore as coleções e monte seu pedido. A finalização acontece pelo WhatsApp com a Pratear.</p></div>
+  <div class="categories" id="categories"></div>
+  <div class="category-hint" id="categoryHint">Escolha uma categoria para ver as joias.</div>
+  <div class="catalog-content" id="catalogContent" hidden>
+   <div class="catalog-toolbar">
+     <div class="controls"><input id="busca" class="search" placeholder="Buscar nesta categoria..." aria-label="Buscar produtos"><select id="sort" class="select" aria-label="Ordenar"><option value="featured">Ordenar</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option><option value="name">Nome A–Z</option></select></div>
+   </div>
+   <div class="catalog-meta"><span id="resultCount"></span><span>Catálogo real Pratear</span></div>
+   <div class="grid" id="products"></div>
+  </div>
+ </div>
+</section>
+<section class="values" id="essencia">
+ <div class="wrap value-grid">
+  <a class="value value-link" href="#autenticidade"><strong>Prata 925</strong><p>Autenticidade do metal como compromisso permanente da Pratear.</p><span>Saiba mais →</span></a>
+  <a class="value value-link" href="#autenticidade"><strong>Garantia vitalícia</strong><p>Garantia permanente quanto à autenticidade da Prata 925.</p><span>Entenda a garantia →</span></a>
+  <a class="value value-link" href="#embalagens"><strong>Embalagem para presente</strong><p>Cuidado em cada detalhe para sua joia já chegar pronta para presentear.</p><span>Conheça →</span></a>
+  <a class="value value-link" href="#pagamentos"><strong>Pagamento facilitado</strong><p>Até 4x sem juros no cartão e 5% de desconto no PIX.</p><span>Ver condições →</span></a>
+ </div>
+</section>
+
+<section class="trust-section" id="autenticidade">
+ <div class="wrap trust-grid">
+  <div class="trust-copy">
+   <div class="eyebrow">Confiança que acompanha sua joia</div>
+   <h2>Prata 925 autêntica. Garantia vitalícia do metal.</h2>
+   <p>Na Pratear, a autenticidade da Prata 925 não é apenas uma informação de produto: é um compromisso. Nossas joias possuem garantia vitalícia quanto à autenticidade do metal, para que você compre com segurança e use sua peça com confiança.</p>
+   <a class="btn secondary" href="https://wa.me/5563981299391?text=Ol%C3%A1%21%20Gostaria%20de%20saber%20mais%20sobre%20a%20garantia%20de%20autenticidade%20da%20Prata%20925." target="_blank" rel="noopener">Falar sobre a garantia</a>
+  </div>
+  <div class="trust-card" aria-label="Garantia de autenticidade da Prata 925">
+   <span class="trust-number">925</span>
+   <strong>Autenticidade garantida</strong>
+   <p>Garantia vitalícia quanto à autenticidade do metal.</p>
+  </div>
+ </div>
+</section>
+
+<section class="packaging-section" id="embalagens">
+ <div class="wrap packaging-grid">
+  <div class="packaging-gallery packaging-single" aria-label="Embalagem para presente da Pratear">
+   <figure class="packaging-photo packaging-photo-main"><img src="assets/embalagem-pratear-editorial.jpeg" alt="Embalagem verde da Pratear sendo preparada com cuidado para presente"></figure>
+  </div>
+  <div class="packaging-copy">
+   <div class="eyebrow">O presente começa antes da joia</div>
+   <h2>Embalagem pensada para transformar a entrega em experiência.</h2>
+   <p>Cada pedido da Pratear recebe o mesmo cuidado que dedicamos às joias. Nossa apresentação é preparada para valorizar o presente — seja para alguém especial ou para você mesma.</p>
+   <p class="packaging-note">Quer preparar um presente? Fale conosco no WhatsApp para receber orientação personalizada.</p>
+   <a class="btn primary" href="https://wa.me/5563981299391?text=Ol%C3%A1%21%20Quero%20comprar%20uma%20joia%20para%20presente%20e%20gostaria%20de%20saber%20mais%20sobre%20a%20embalagem%20da%20Pratear." target="_blank" rel="noopener">Quero presentear</a>
+  </div>
+ </div>
+</section>
+
+<section class="shipping-section" id="envios">
+ <div class="wrap shipping-grid">
+  <div>
+   <div class="eyebrow">Da Pratear até você</div>
+   <h2>Calcule seu frete</h2>
+   <p class="shipping-origin">Envios a partir de Cocalzinho de Goiás — GO, via SuperFrete.</p>
+  </div>
+  <div>
+   <p>Digite o CEP de destino para consultar as opções de entrega, valores e prazos disponíveis para o seu pedido.</p>
+   <form class="freight-form" id="freightForm">
+    <label for="freightCep">CEP de destino</label>
+    <div class="freight-fields"><input id="freightCep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" aria-label="CEP para cálculo de frete"><button class="btn secondary" type="submit" id="freightButton">Calcular frete</button></div>
+    <small>Pacote padrão: 4 × 11 × 16 cm • até 300 g.</small>
+    <div class="freight-results" id="freightResults" aria-live="polite"></div>
+   </form>
+  </div>
+ </div>
+</section>
+
+<section class="store-section" id="loja-fisica">
+ <div class="wrap store-grid">
+  <div class="store-copy">
+   <div class="eyebrow">Pratear de perto</div>
+   <h2>Você também pode escolher sua joia pessoalmente.</h2>
+   <p>Para quem está em Cocalzinho de Goiás e região, a Pratear também recebe clientes presencialmente. Venha conhecer as peças, experimentar com calma e escolher seu presente de perto.</p>
+   <div class="store-address"><strong>Loja física Pratear</strong><span>Avenida Anápolis, QD 02, LT 06 — Setor Oeste</span><span>Cocalzinho de Goiás — GO • CEP 72975-000</span></div>
+   <div class="store-actions"><a class="btn primary" href="https://www.google.com/maps/search/?api=1&query=Avenida%20An%C3%A1polis%20QD%2002%20LT%2006%20Setor%20Oeste%20Cocalzinho%20de%20Goi%C3%A1s%20GO%2072975-000" target="_blank" rel="noopener">Ver localização</a><a class="btn secondary" href="https://wa.me/5563981299391?text=Ol%C3%A1%21%20Gostaria%20de%20visitar%20a%20loja%20f%C3%ADsica%20da%20Pratear.%20Podem%20me%20orientar%20sobre%20o%20atendimento%3F" target="_blank" rel="noopener">Falar antes de visitar</a></div>
+  </div>
+  <div class="store-card" aria-label="Localização da loja física Pratear"><span class="store-pin">⌖</span><strong>Cocalzinho de Goiás</strong><p>Atendimento presencial para você ver, experimentar e escolher suas joias.</p><a href="https://www.google.com/maps/search/?api=1&query=Avenida%20An%C3%A1polis%20QD%2002%20LT%2006%20Setor%20Oeste%20Cocalzinho%20de%20Goi%C3%A1s%20GO%2072975-000" target="_blank" rel="noopener">Abrir no mapa →</a></div>
+ </div>
+</section>
+
+<section class="payment-section" id="pagamentos">
+ <div class="wrap payment-grid">
+  <div class="payment-copy">
+   <div class="eyebrow">Escolha como pagar</div>
+   <h2>Condições pensadas para deixar sua escolha mais leve.</h2>
+  </div>
+  <div class="payment-cards">
+   <article class="payment-card"><span class="payment-icon">4×</span><strong>Até 4x sem juros</strong><p>Parcele suas joias no cartão de crédito, conforme as condições disponíveis para o pedido.</p></article>
+   <article class="payment-card"><span class="payment-icon">PIX</span><strong>5% de desconto no PIX</strong><p>Escolha o pagamento via PIX e receba 5% de desconto sobre o valor das joias.</p></article>
+  </div>
+ </div>
+</section>
+<section class="quote"><blockquote>“Porque sentir-se bonita também faz parte da rotina.”</blockquote><span>Naturalmente Pratear</span></section>
+</main>
+<footer>
+ <div class="footer-grid">
+  <div><h3>PRATEAR</h3><p>Sua luz, sua essência.<br>Naturalmente você.</p></div>
+  <div><strong>Atendimento</strong><p><a href="https://wa.me/5563981299391" target="_blank" rel="noopener">(63) 98129-9391</a><br><a href="https://instagram.com/pratear_oficial" target="_blank" rel="noopener">@pratear_oficial</a></p></div>
+  <div><strong>Informações</strong><p class="footer-links"><a href="#autenticidade">Prata 925</a><br><a href="#autenticidade">Garantia de autenticidade</a><br><a href="#embalagens">Embalagens para presente</a><br><a href="#pagamentos">Formas de pagamento</a><br><a href="#loja-fisica">Loja física</a><br><a href="#envios">Envios para todo o Brasil</a></p></div>
+ </div>
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalName">
+ <div class="modal-box">
+  <button class="close" id="modalClose" aria-label="Fechar">×</button>
+  <div><div class="gallery-main"><img id="modalImage" alt=""></div><div class="thumbs" id="thumbs"></div></div>
+  <div class="details">
+   <div class="eyebrow" id="modalCategory"></div>
+   <h2 id="modalName"></h2>
+   <div class="price-row"><div class="price" id="modalPrice"></div><div class="regular" id="modalRegular"></div></div>
+   <p class="desc" id="modalDesc"></p>
+   <div class="meta" id="modalMeta"></div>
+   <div class="field" id="variantField" hidden><label for="variantSelect">Escolha a numeração / variação</label><select class="variant-select" id="variantSelect"></select></div>
+   <div class="qty-row"><div class="field"><label for="qtyInput">Quantidade</label><input class="qty-input" id="qtyInput" type="number" min="1" value="1"></div><div class="field"><label>&nbsp;</label><button class="btn primary add-btn" id="addToCart">Adicionar ao carrinho</button></div></div>
+   <p class="stock-note" id="stockNote"></p>
+  </div>
+ </div>
+</div>
+
+<aside class="drawer" id="cartDrawer" aria-label="Carrinho">
+ <div class="drawer-head"><h2>Seu pedido</h2><button class="close" id="cartClose" aria-label="Fechar carrinho">×</button></div>
+ <div class="drawer-body" id="cartItems"></div>
+ <div class="drawer-foot"><div class="subtotal"><span>Subtotal</span><strong id="cartSubtotal">R$ 0,00</strong></div><button class="btn primary checkout-btn" id="checkoutBtn">Finalizar pelo WhatsApp</button><p class="checkout-note">Seu carrinho será transformado em uma mensagem pronta para o atendimento da Pratear.</p></div>
+</aside>
+
+<aside class="mobile-panel" id="mobilePanel" aria-label="Menu">
+ <button class="close" id="menuClose" aria-label="Fechar menu">×</button>
+ <nav><a href="#lancamentos" data-close-menu>Lançamentos</a><a href="#catalogo" data-close-menu>Coleções</a><a href="#loja-fisica" data-close-menu>Loja física</a><a href="#essencia" data-close-menu>Nossa essência</a><a href="https://wa.me/5563981299391" target="_blank" rel="noopener">WhatsApp</a><button class="link" id="mobileCartBtn">Ver carrinho</button></nav>
+</aside>
+<a class="whatsapp-float" href="https://wa.me/5563981299391?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20Pratear%20e%20gostaria%20de%20atendimento." target="_blank" rel="noopener" aria-label="Falar com a Pratear pelo WhatsApp" title="Falar com a Pratear no WhatsApp">
+ <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.02 3.2A12.7 12.7 0 0 0 5.12 22.42L3.2 29.44l7.18-1.88A12.74 12.74 0 1 0 16.02 3.2Zm0 23.15a10.55 10.55 0 0 1-5.37-1.47l-.38-.23-4.26 1.12 1.14-4.15-.25-.4a10.56 10.56 0 1 1 9.12 5.13Zm5.8-7.9c-.32-.16-1.88-.93-2.17-1.04-.29-.11-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.18.21-.37.24-.69.08-.32-.16-1.34-.49-2.55-1.58-.94-.84-1.58-1.88-1.76-2.2-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.18.21-.32.32-.53.1-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.57 1.15 3.09 1.31 3.3.16.21 2.26 3.45 5.47 4.84.76.33 1.36.53 1.82.68.77.24 1.46.21 2.01.13.61-.09 1.88-.77 2.14-1.51.27-.74.27-1.38.19-1.51-.08-.13-.29-.21-.61-.37Z" fill="currentColor"/></svg>
+ <span>WhatsApp</span>
+</a>
+<div class="toast" id="toast"></div>
+
+<script src="products.js"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase-loader.js"></script>
+</body>
+</html>
