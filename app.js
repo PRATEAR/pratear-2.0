@@ -6,7 +6,20 @@
     if (/^pingente\b/.test(name)) return null;
     return product.category || null;
   }
-  const products = rawProducts.map(p => ({...p, category: storefrontCategory(p)})).filter(p => p.category);
+  const squarePairs = rawProducts.filter(p => p.sku === 'BRI50-M' || p.sku === 'BRI50-G');
+  const orderablePairs = squarePairs.filter(p => Number(p.stock) > 0);
+  const catalogProducts = rawProducts.filter(p => !squarePairs.includes(p));
+  if (orderablePairs.length) {
+    const cover = [...orderablePairs].sort((a, b) => a.price - b.price)[0];
+    catalogProducts.push({
+      ...cover, id: 'bri50-pares', sku: '', regularPrice: cover.price,
+      name: 'Brincos de Pino Quadrados com Filete Cravejado em Prata 925',
+      description: 'Escolha um par tamanho M ou G. A foto mostra os tamanhos para comparação.',
+      variants: orderablePairs.map(p => p.sku.slice(-1)).sort((a, b) => b.localeCompare(a)),
+      squareOptions: Object.fromEntries(orderablePairs.map(p => [p.sku.slice(-1), p]))
+    });
+  }
+  const products = catalogProducts.map(p => ({...p, category: storefrontCategory(p)})).filter(p => p.category);
   const $ = (id) => document.getElementById(id);
   const brl = (v) => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
@@ -42,7 +55,7 @@
       <div class="photo"><img loading="lazy" src="${esc(validImage(p))}" alt="${esc(p.name)}" onerror="this.src='logo.png';this.style.objectFit='contain';this.style.padding='22%';">
       <span class="badge">${esc(p.category)}</span>${isSale(p)?'<span class="badge sale">Oferta</span>':''}${!available(p)?'<span class="soldout">Indisponível</span>':''}</div>
       <h3>${esc(p.name)}</h3>
-      <div class="price-row"><div class="price">${p.sku === trioSku ? "A partir de " + brl(trioOptions["Par P"]) : brl(p.price)}</div>${isSale(p)?`<div class="regular">${brl(p.regularPrice)}</div>`:''}</div>
+      <div class="price-row"><div class="price">${p.sku === trioSku ? "A partir de " + brl(trioOptions["Par P"]) : (p.squareOptions && p.variants.length > 1 ? "A partir de " : "") + brl(p.price)}</div>${isSale(p)?`<div class="regular">${brl(p.regularPrice)}</div>`:''}</div>
     </article>`;
   }
 
@@ -113,13 +126,14 @@
     $('thumbs').querySelectorAll('img').forEach(img=>img.addEventListener('click',()=>{$('modalImage').src=img.src;}));
     const variants = p.sku === trioSku ? Object.keys(trioOptions) :
       (Array.isArray(p.variants) ? p.variants.filter(Boolean) : []);
+    if (p.squareOptions && p.variants.length > 1) $('modalPrice').textContent = 'A partir de ' + brl(p.price);
     if (p.sku === trioSku) {
       $('modalPrice').textContent = 'A partir de ' + brl(trioOptions['Par P']);
       $('modalRegular').textContent = '';
       $('modalDesc').textContent = 'Escolha um par avulso ou o trio completo em Prata 925.';
     }
     $('variantField').hidden = variants.length===0;
-    $('variantSelect').innerHTML = variants.length ? `<option value="">Selecione</option>${variants.map(v=>`<option value="${esc(v)}">${esc(v)}${p.sku === trioSku ? " · " + brl(trioOptions[v]) : ""}</option>`).join('')}` : '';
+    $('variantSelect').innerHTML = variants.length ? `<option value="">Selecione</option>${variants.map(v=>`<option value="${esc(v)}">${esc(v)}${p.sku === trioSku ? " · " + brl(trioOptions[v]) : p.squareOptions ? " · " + brl(p.squareOptions[v].price) : ""}</option>`).join('')}` : '';
     $('qtyInput').value = 1; $('qtyInput').max = Math.max(1, Number(p.stock)||1);
     $('stockNote').textContent = available(p) ? `${p.stock} unidade${Number(p.stock)===1?'':'s'} disponível${Number(p.stock)===1?'':'is'}.` : 'Produto indisponível no momento.';
     $('addToCart').disabled = !available(p); $('addToCart').textContent = available(p) ? 'Adicionar ao carrinho' : 'Indisponível';
@@ -133,6 +147,8 @@
     const variant = variants.length ? $('variantSelect').value : '';
     if(variants.length && !variant){ showToast('Escolha a numeração ou variação.'); $('variantSelect').focus(); return; }
     let qty = Math.max(1, Number($('qtyInput').value)||1); qty = Math.min(qty, Number(currentProduct.stock)||qty);
+    const pair = currentProduct.squareOptions?.[variant];
+    if (pair) qty = Math.min(Math.max(1, Number($('qtyInput').value) || 1), Number(pair.stock));
     const optionPrice = trioPrice(currentProduct, variant);
     if (currentProduct.sku === trioSku) {
       if (optionPrice === undefined) return;
@@ -141,10 +157,10 @@
       if (conflict) { showToast('O trio e os pares usam o mesmo estoque. Ajuste seu carrinho.'); return; }
       qty = 1;
     }
-    const key = `${currentProduct.id}::${variant}`;
+    const key = pair ? `${pair.id}::` : `${currentProduct.id}::${variant}`;
     const existing = cart.find(i=>i.key===key);
-    if(existing) existing.qty = Math.min(existing.qty + qty, Number(currentProduct.stock)||existing.qty+qty);
-    else cart.push({key,id:String(currentProduct.id),name:currentProduct.name,sku:currentProduct.sku||'',price:optionPrice ?? (Number(currentProduct.price)||0),image:validImage(currentProduct),variant,qty,stock:currentProduct.sku === trioSku ? 1 : Number(currentProduct.stock)||99});
+    if(existing) existing.qty = Math.min(existing.qty + qty, Number(pair?.stock ?? currentProduct.stock)||existing.qty+qty);
+    else cart.push({key,id:String(pair?.id ?? currentProduct.id),name:currentProduct.name,sku:pair?.sku ?? (currentProduct.sku||''),price:pair?.price ?? optionPrice ?? (Number(currentProduct.price)||0),image:validImage(currentProduct),variant,qty,stock:currentProduct.sku === trioSku ? 1 : Number(pair?.stock ?? currentProduct.stock)||99});
     saveCart(); closeModal(); openCart(); showToast('Joia adicionada ao pedido.');
   }
 
@@ -177,6 +193,14 @@
   $('cartBtn').addEventListener('click',openCart); $('mobileCartBtn').addEventListener('click',openCart); $('cartClose').addEventListener('click',closeCart);
   $('menuBtn').addEventListener('click',openMenu); $('menuClose').addEventListener('click',closeMenu); document.querySelectorAll('[data-close-menu]').forEach(a=>a.addEventListener('click',closeMenu));
   $('variantSelect').addEventListener('change', () => {
+    if (currentProduct?.squareOptions) {
+      const pair = currentProduct.squareOptions[$('variantSelect').value];
+      $('modalPrice').textContent = pair ? brl(pair.price) :
+        (currentProduct.variants.length > 1 ? 'A partir de ' : '') + brl(currentProduct.price);
+      $('qtyInput').max = pair ? pair.stock : currentProduct.stock;
+      $('qtyInput').value = 1;
+      return;
+    }
     if (currentProduct?.sku !== trioSku) return;
     const price = trioPrice(currentProduct, $('variantSelect').value);
     $('modalPrice').textContent = price === undefined ? 'A partir de ' + brl(trioOptions['Par P']) : brl(price);
