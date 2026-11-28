@@ -138,3 +138,10 @@ html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 24px)}
   .alvorar-hero .hero-inner{justify-self:center;text-align:center}
   .alvorar-hero p{margin-bottom:18px}
 }
+
+.alvorar-carousel{width:100%;min-width:0}
+.alvorar-carousel [hidden]{display:none}
+.alvorar-carousel-controls{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:12px;font-size:13px;font-variant-numeric:tabular-nums}
+.alvorar-carousel-controls button{display:grid;place-items:center;width:44px;height:44px;border:1px solid #b7c1ac;border-radius:50%;background:transparent;color:inherit;font:inherit;font-size:19px;cursor:pointer}
+.alvorar-carousel-controls button:hover{background:#f1f0df;color:#26351f}
+.alvorar-carousel-controls button:focus-visible{outline:2px solid #f1f0df;outline-offset:3px}

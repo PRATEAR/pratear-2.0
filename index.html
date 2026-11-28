@@ -35,9 +35,24 @@
    <p>Joias em Prata 925 inspiradas na luz dos novos começos.</p>
    <a class="btn primary" href="#lancamentos">Conheça a coleção</a>
  </div>
- <div class="alvorar-photos">
-   <img src="assets/alvorar/retrato.webp" width="900" height="1200" fetchpriority="high" alt="Itamara usando as joias da coleção Alvorar">
-   <img src="assets/alvorar/colares.webp" width="900" height="1200" alt="Detalhe dos colares de prata do ensaio Alvorar">
+ <div class="alvorar-carousel" role="region" aria-label="Fotos da coleção ALVORAR">
+   <div class="alvorar-photos" data-alvorar-slide>
+     <img src="assets/alvorar/retrato.webp" width="900" height="1200" fetchpriority="high" alt="Itamara usando as joias da coleção Alvorar">
+     <img src="assets/alvorar/colares.webp" width="900" height="1200" alt="Detalhe dos colares de prata do ensaio Alvorar">
+   </div>
+   <div class="alvorar-photos" data-alvorar-slide hidden>
+     <img src="assets/alvorar/pulseira.webp" width="660" height="880" loading="lazy" alt="Itamara de perfil com pulseira e anel em prata">
+     <img src="assets/alvorar/brincos.webp" width="660" height="880" loading="lazy" alt="Close do brinco de prata usado no ensaio">
+   </div>
+   <div class="alvorar-photos" data-alvorar-slide hidden>
+     <img src="assets/alvorar/composicao.webp" width="660" height="880" loading="lazy" alt="Composição de colar e pulseira de prata com camisa amarelo-clara">
+     <img src="assets/alvorar/aneis.webp" width="660" height="880" loading="lazy" alt="Anéis e pulseiras de prata sobre uma folha verde">
+   </div>
+   <div class="alvorar-carousel-controls" hidden>
+     <button type="button" id="alvorar-prev" aria-label="Fotos anteriores">←</button>
+     <span id="alvorar-position" aria-live="polite">1 / 3</span>
+     <button type="button" id="alvorar-next" aria-label="Próximas fotos">→</button>
+   </div>
  </div>
 </section>
 <section id="lancamentos">
@@ -191,5 +206,6 @@
 <script src="products.js"></script>
 <script src="supabase-config.js"></script>
 <script src="supabase-loader.js"></script>
+<script src="alvorar-carousel.js" defer></script>
 </body>
 </html>
