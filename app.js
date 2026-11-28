@@ -8,7 +8,13 @@
   }
   const squarePairs = rawProducts.filter(p => p.sku === 'BRI50-M' || p.sku === 'BRI50-G');
   const orderablePairs = squarePairs.filter(p => Number(p.stock) > 0);
-  const catalogProducts = rawProducts.filter(p => !squarePairs.includes(p));
+  const aparecidaEarringSku = 'NOV-11237.03';
+  const aparecidaNecklaces = ['NOV-KIT-14427.03', 'NOV-KIT-14426.03'];
+  const catalogProducts = rawProducts.filter(p => !squarePairs.includes(p)).map(p =>
+    p.sku === aparecidaEarringSku && Number(p.price) === 125
+      ? {...p, price: 95, regularPrice: 95}
+      : p
+  );
   if (orderablePairs.length) {
     const cover = [...orderablePairs].sort((a, b) => a.price - b.price)[0];
     catalogProducts.push({
@@ -40,6 +46,10 @@
   }
   let cart = loadCart().filter(item => !optionsFor(item) || trioPrice(item, item.variant));
   for (const item of cart) {
+    if (item.sku === aparecidaEarringSku) {
+      const current = products.find(p => p.sku === item.sku);
+      if (current) item.price = Number(current.price);
+    }
     if (optionsFor(item)) {
       item.price = trioPrice(item, item.variant);
       item.stock = Number(products.find(p => p.sku === item.sku)?.stock) || 0;
@@ -123,6 +133,27 @@
     const any = $('modal').classList.contains('open') || $('cartDrawer').classList.contains('open') || $('mobilePanel').classList.contains('open');
     $('overlay').classList.toggle('open', any); document.body.classList.toggle('no-scroll', any);
   }
+  function renderAparecidaSuggestions(product) {
+    let section = $('aparecidaSuggestions');
+    if (!section) {
+      section = document.createElement('section');
+      section.id = 'aparecidaSuggestions';
+      section.setAttribute('aria-label', 'Combine com');
+      $('stockNote').after(section);
+    }
+    const necklaces = product.sku === aparecidaEarringSku
+      ? aparecidaNecklaces.map(sku => products.find(p => p.sku === sku)).filter(p => p && available(p))
+      : [];
+    section.hidden = !necklaces.length;
+    section.innerHTML = necklaces.length ? '<p><strong>Combine com</strong></p>' +
+      necklaces.map(p => `<button type="button" class="btn" data-suggestion="${esc(p.id)}">${esc(p.name)} · ${brl(p.price)}</button>`).join(' ') : '';
+    for (const button of section.querySelectorAll('[data-suggestion]')) {
+      button.addEventListener('click', () => {
+        openProduct(button.dataset.suggestion);
+        $('modalClose').focus();
+      });
+    }
+  }
   function openProduct(id){
     const p = products.find(x => String(x.id)===String(id)); if(!p) return;
     currentProduct = p;
@@ -146,6 +177,7 @@
     $('qtyInput').value = 1; $('qtyInput').max = Math.max(1, Number(p.stock)||1);
     $('stockNote').textContent = available(p) ? `${p.stock} unidade${Number(p.stock)===1?'':'s'} disponível${Number(p.stock)===1?'':'is'}.` : 'Produto indisponível no momento.';
     $('addToCart').disabled = !available(p); $('addToCart').textContent = available(p) ? 'Adicionar ao carrinho' : 'Indisponível';
+    renderAparecidaSuggestions(p);
     $('modal').classList.add('open'); openOverlay();
   }
   function closeModal(){ $('modal').classList.remove('open'); currentProduct=null; syncOverlay(); }
