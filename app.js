@@ -46,9 +46,14 @@
   }
 
   function renderFeatured(){
-    // Coleção Aura — seleção criada para o lançamento da Pratear.
-    const auraIds = ['5157305','5157288','5157267','5157297','5157319','5157317','5157263','5157293','5157245','5157303','5157295','5157308','5157256','5157298'];
-    const featured = auraIds.map(id => products.find(p => String(p.id) === id)).filter(Boolean).filter(available);
+    const alvorarSkus = [
+      '004540', '003883', '002768', '002441', '003080', '003083', '003684',
+      '004999.29', '003070', '005043', '005044', '006059', '003114', '003627'
+    ];
+    const productsBySlug = new Map(products.map(product => [product.slug, product]));
+    const featured = alvorarSkus
+      .map(sku => productsBySlug.get('alvorar-' + sku.replace('.', '-')))
+      .filter(Boolean);
     $('featured').innerHTML = featured.map(productCard).join('');
     bindCards($('featured'));
   }

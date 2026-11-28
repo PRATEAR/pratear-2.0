@@ -125,3 +125,16 @@ html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 24px)}
 .catalog-content[hidden]{display:none!important}
 .catalog-content{padding-top:26px;scroll-margin-top:120px}
 #lancamentos .section-head{margin-bottom:28px}
+
+.alvorar-hero{min-height:0;grid-template-columns:minmax(240px,.72fr) minmax(0,1.28fr);gap:clamp(24px,5vw,80px);padding:clamp(32px,5vw,76px) max(24px,calc((100vw - 1280px)/2));background:#26351f;text-align:left;color:#f7f3e6}
+.alvorar-hero .hero-inner{justify-self:start}
+.alvorar-hero .eyebrow,.alvorar-hero p{color:#f1f0df}
+.alvorar-hero h1{font-size:clamp(38px,5.5vw,84px);letter-spacing:.035em}
+.alvorar-hero .btn.primary{background:#f1f0df;color:#26351f;border-color:#f1f0df}
+.alvorar-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.4vw,20px);width:100%}
+.alvorar-photos img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+@media(max-width:720px){
+  .alvorar-hero{grid-template-columns:1fr;gap:24px;padding:34px 18px}
+  .alvorar-hero .hero-inner{justify-self:center;text-align:center}
+  .alvorar-hero p{margin-bottom:18px}
+}
