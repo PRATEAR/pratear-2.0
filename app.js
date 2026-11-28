@@ -26,14 +26,23 @@
   const phone = '5563981299391';
   let activeCategory = null;
   let currentProduct = null;
-  const trioSku = 'NOV-14066.01';
-  const trioOptions = {'Par P':100, 'Par M':150, 'Par G':200, 'Trio completo':400};
-  const trioPrice = (p, option) => p?.sku === trioSku ? trioOptions[option] : undefined;
-  let cart = loadCart().filter(item => item.sku !== trioSku || trioOptions[item.variant]);
+  const trioCatalog = {
+    'NOV-14066.01': {'Par P':100, 'Par M':150, 'Par G':200, 'Trio completo':400},
+    'NOV-12151.01': {'Par P':80, 'Par M':100, 'Par G':150, 'Trio completo':300}
+  };
+  const optionsFor = product => trioCatalog[product?.sku];
+  const trioPrice = (product, option) => optionsFor(product)?.[option];
+  function trioCapacity(sku, option, stock, excludeKey) {
+    const used = size => cart.filter(item => item.sku === sku && item.key !== excludeKey &&
+      (item.variant === size || item.variant === 'Trio completo')).reduce((total, item) => total + item.qty, 0);
+    const committed = option === 'Trio completo' ? Math.max(...['Par P','Par M','Par G'].map(used)) : used(option);
+    return Math.max(0, stock - committed);
+  }
+  let cart = loadCart().filter(item => !optionsFor(item) || trioPrice(item, item.variant));
   for (const item of cart) {
-    if (item.sku === trioSku) {
-      item.price = trioOptions[item.variant];
-      item.qty = item.stock = 1;
+    if (optionsFor(item)) {
+      item.price = trioPrice(item, item.variant);
+      item.stock = Number(products.find(p => p.sku === item.sku)?.stock) || 0;
     }
   }
 
@@ -55,7 +64,7 @@
       <div class="photo"><img loading="lazy" src="${esc(validImage(p))}" alt="${esc(p.name)}" onerror="this.src='logo.png';this.style.objectFit='contain';this.style.padding='22%';">
       <span class="badge">${esc(p.category)}</span>${isSale(p)?'<span class="badge sale">Oferta</span>':''}${!available(p)?'<span class="soldout">Indisponível</span>':''}</div>
       <h3>${esc(p.name)}</h3>
-      <div class="price-row"><div class="price">${p.sku === trioSku ? "A partir de " + brl(trioOptions["Par P"]) : (p.squareOptions && p.variants.length > 1 ? "A partir de " : "") + brl(p.price)}</div>${isSale(p)?`<div class="regular">${brl(p.regularPrice)}</div>`:''}</div>
+      <div class="price-row"><div class="price">${optionsFor(p) ? "A partir de " + brl(optionsFor(p)["Par P"]) : (p.squareOptions && p.variants.length > 1 ? "A partir de " : "") + brl(p.price)}</div>${isSale(p)?`<div class="regular">${brl(p.regularPrice)}</div>`:''}</div>
     </article>`;
   }
 
@@ -124,16 +133,16 @@
     $('modalMeta').innerHTML = `Prata 925<br>Garantia vitalícia de autenticidade${p.sku?`<br>SKU: ${esc(p.sku)}`:''}`;
     $('thumbs').innerHTML = (p.images||[]).map(u=>`<img src="${esc(u)}" alt="${esc(p.name)}" onerror="this.style.display='none'">`).join('');
     $('thumbs').querySelectorAll('img').forEach(img=>img.addEventListener('click',()=>{$('modalImage').src=img.src;}));
-    const variants = p.sku === trioSku ? Object.keys(trioOptions) :
+    const variants = optionsFor(p) ? Object.keys(optionsFor(p)) :
       (Array.isArray(p.variants) ? p.variants.filter(Boolean) : []);
     if (p.squareOptions && p.variants.length > 1) $('modalPrice').textContent = 'A partir de ' + brl(p.price);
-    if (p.sku === trioSku) {
-      $('modalPrice').textContent = 'A partir de ' + brl(trioOptions['Par P']);
+    if (optionsFor(p)) {
+      $('modalPrice').textContent = 'A partir de ' + brl(trioPrice(p, 'Par P'));
       $('modalRegular').textContent = '';
       $('modalDesc').textContent = 'Escolha um par avulso ou o trio completo em Prata 925.';
     }
     $('variantField').hidden = variants.length===0;
-    $('variantSelect').innerHTML = variants.length ? `<option value="">Selecione</option>${variants.map(v=>`<option value="${esc(v)}">${esc(v)}${p.sku === trioSku ? " · " + brl(trioOptions[v]) : p.squareOptions ? " · " + brl(p.squareOptions[v].price) : ""}</option>`).join('')}` : '';
+    $('variantSelect').innerHTML = variants.length ? `<option value="">Selecione</option>${variants.map(v=>`<option value="${esc(v)}">${esc(v)}${optionsFor(p) ? " · " + brl(trioPrice(p, v)) : p.squareOptions ? " · " + brl(p.squareOptions[v].price) : ""}</option>`).join('')}` : '';
     $('qtyInput').value = 1; $('qtyInput').max = Math.max(1, Number(p.stock)||1);
     $('stockNote').textContent = available(p) ? `${p.stock} unidade${Number(p.stock)===1?'':'s'} disponível${Number(p.stock)===1?'':'is'}.` : 'Produto indisponível no momento.';
     $('addToCart').disabled = !available(p); $('addToCart').textContent = available(p) ? 'Adicionar ao carrinho' : 'Indisponível';
@@ -143,24 +152,23 @@
 
   function addCurrentToCart(){
     if(!currentProduct || !available(currentProduct)) return;
-    const variants = currentProduct.sku === trioSku ? Object.keys(trioOptions) : (Array.isArray(currentProduct.variants)?currentProduct.variants.filter(Boolean):[]);
+    const variants = optionsFor(currentProduct) ? Object.keys(optionsFor(currentProduct)) : (Array.isArray(currentProduct.variants)?currentProduct.variants.filter(Boolean):[]);
     const variant = variants.length ? $('variantSelect').value : '';
     if(variants.length && !variant){ showToast('Escolha a numeração ou variação.'); $('variantSelect').focus(); return; }
     let qty = Math.max(1, Number($('qtyInput').value)||1); qty = Math.min(qty, Number(currentProduct.stock)||qty);
     const pair = currentProduct.squareOptions?.[variant];
     if (pair) qty = Math.min(Math.max(1, Number($('qtyInput').value) || 1), Number(pair.stock));
     const optionPrice = trioPrice(currentProduct, variant);
-    if (currentProduct.sku === trioSku) {
-      if (optionPrice === undefined) return;
-      const conflict = cart.some(item => item.sku === trioSku &&
-        (item.variant === variant || item.variant === 'Trio completo' || variant === 'Trio completo'));
-      if (conflict) { showToast('O trio e os pares usam o mesmo estoque. Ajuste seu carrinho.'); return; }
-      qty = 1;
-    }
     const key = pair ? `${pair.id}::` : `${currentProduct.id}::${variant}`;
     const existing = cart.find(i=>i.key===key);
-    if(existing) existing.qty = Math.min(existing.qty + qty, Number(pair?.stock ?? currentProduct.stock)||existing.qty+qty);
-    else cart.push({key,id:String(pair?.id ?? currentProduct.id),name:currentProduct.name,sku:pair?.sku ?? (currentProduct.sku||''),price:pair?.price ?? optionPrice ?? (Number(currentProduct.price)||0),image:validImage(currentProduct),variant,qty,stock:currentProduct.sku === trioSku ? 1 : Number(pair?.stock ?? currentProduct.stock)||99});
+    const stock = Number(pair?.stock ?? currentProduct.stock);
+    if (optionPrice !== undefined) {
+      const remaining = trioCapacity(currentProduct.sku, variant, stock);
+      if (remaining < 1) { showToast('O trio e os pares usam o mesmo estoque. Ajuste seu carrinho.'); return; }
+      qty = Math.min(qty, remaining);
+    }
+    if(existing) existing.qty = Math.min(existing.qty + qty, stock);
+    else cart.push({key,id:String(pair?.id ?? currentProduct.id),name:currentProduct.name,sku:pair?.sku ?? (currentProduct.sku||''),price:pair?.price ?? optionPrice ?? (Number(currentProduct.price)||0),image:validImage(currentProduct),variant,qty,stock});
     saveCart(); closeModal(); openCart(); showToast('Joia adicionada ao pedido.');
   }
 
@@ -174,7 +182,7 @@
     $('cartItems').querySelectorAll('[data-inc]').forEach(b=>b.addEventListener('click',()=>changeQty(b.dataset.inc,1)));
     $('cartItems').querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>removeItem(b.dataset.remove)));
   }
-  function changeQty(key,delta){ const i=cart.find(x=>x.key===key); if(!i)return; i.qty=Math.max(1,Math.min(i.stock||99,i.qty+delta)); saveCart(); }
+  function changeQty(key,delta){ const i=cart.find(x=>x.key===key); if(!i)return; const max = optionsFor(i) ? trioCapacity(i.sku,i.variant,i.stock,i.key) : i.stock||99; i.qty=Math.max(1,Math.min(max,i.qty+delta)); saveCart(); }
   function removeItem(key){ cart=cart.filter(i=>i.key!==key); saveCart(); }
   function openCart(){ $('cartDrawer').classList.add('open'); $('mobilePanel').classList.remove('open'); openOverlay(); }
   function closeCart(){ $('cartDrawer').classList.remove('open'); syncOverlay(); }
@@ -201,9 +209,9 @@
       $('qtyInput').value = 1;
       return;
     }
-    if (currentProduct?.sku !== trioSku) return;
+    if (!optionsFor(currentProduct)) return;
     const price = trioPrice(currentProduct, $('variantSelect').value);
-    $('modalPrice').textContent = price === undefined ? 'A partir de ' + brl(trioOptions['Par P']) : brl(price);
+    $('modalPrice').textContent = price === undefined ? 'A partir de ' + brl(trioPrice(currentProduct, 'Par P')) : brl(price);
   });
   $('modalClose').addEventListener('click',closeModal); $('addToCart').addEventListener('click',addCurrentToCart); $('checkoutBtn').addEventListener('click',checkout);
   $('overlay').addEventListener('click',()=>{ closeModal(); closeCart(); closeMenu(); });
