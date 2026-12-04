@@ -151,6 +151,8 @@ html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 24px)}
 .alvorar-carousel-controls button:hover{background:#f1f0df;color:var(--green)}
 .alvorar-carousel-controls button:focus-visible{outline:2px solid #f1f0df;outline-offset:3px}
 
-.packaging-seasonal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:780px;margin:36px auto 0}
-.packaging-seasonal img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center}
-@media(max-width:600px){.packaging-seasonal{gap:8px;margin-top:24px}}
+
+.packaging-carousel [hidden]{display:none}
+.packaging-carousel .alvorar-carousel-controls button{border-color:var(--green);color:var(--green)}
+.packaging-carousel .alvorar-carousel-controls button:hover{background:var(--green);color:white}
+.packaging-carousel .alvorar-carousel-controls button:focus-visible{outline-color:var(--green)}
