@@ -31,7 +31,13 @@ h1{font-size:clamp(44px,7vw,84px);line-height:1.03;margin:20px 0}.hero p{font-si
 .btn.primary{background:var(--green);color:#fff}.btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(38,53,31,.14)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
 section{padding:80px 24px}.wrap{max-width:var(--max);margin:auto}
 .section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:30px;gap:24px}.section-head h2{font-size:36px;margin:5px 0 0}.section-head p{max-width:560px;color:var(--muted);line-height:1.7;margin:0}
-.catalog-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:22px 0 28px}.categories{display:flex;gap:9px;overflow:auto;padding-bottom:3px;scrollbar-width:thin}.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;padding:10px 15px;cursor:pointer;font-size:12px}.chip.active{background:var(--green);color:#fff;border-color:var(--green)}
+.catalog-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:22px 0 28px}.categories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.chip{min-height:46px;border:1px solid #bcc8b0;border-radius:4px;background:#edf2e8;color:var(--green);padding:10px 8px;cursor:pointer;font-size:13px;font-weight:700;text-align:center;overflow-wrap:anywhere}
+.chip:hover{background:#dfe8d8;border-color:#8b9e7d}
+.chip:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.chip.active{background:var(--green);color:#fff;border-color:var(--green)}
+@media(max-width:720px){.categories{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+@media(max-width:380px){.categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .controls{display:flex;gap:10px;min-width:min(100%,420px)}.search,.select{border:1px solid var(--line);background:#fff;padding:13px 14px;min-height:46px}.search{flex:1;min-width:0}.select{min-width:150px}
 .catalog-meta{display:flex;justify-content:space-between;align-items:center;margin:-12px 0 20px;color:var(--muted);font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 18px}.card{cursor:pointer;min-width:0}.photo{aspect-ratio:1/1;background:var(--cream);overflow:hidden;position:relative}.photo img{width:100%;height:100%;object-fit:cover;transition:.45s}.card:hover .photo img{transform:scale(1.035)}
