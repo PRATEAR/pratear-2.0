@@ -119,7 +119,7 @@
     joiaNoCorpo: ['5157288', '5157293', '5157295', '5157298', '5157308', '5157319', '3748966', '4081953', '4082516', '4102783', '3783910', '3783931', '4131519', '4792318', '5488016', '5488022'],
     fundoVerde: ['4611717', '3725610', '3725612', '3725614', '3725615', '4833415', '5478875', '5478876', '5478877', '5478878', '5478880', '5478881', '5478885', '5478887', '5478888', '5478890']
   };
-  const coverOrder = ['almofada', 'expositorBranco', 'expositorEditorial', 'fundoBranco', 'joiaNoCorpo', 'fundoVerde'];
+  const coverOrder = ['expositorEditorial', 'joiaNoCorpo', 'fundoVerde', 'almofada', 'expositorBranco', 'fundoBranco'];
   const coverRankByProduct = new Map(
     coverOrder.flatMap((group, rank) => (coverGroups[group] || []).map(id => [id, rank]))
   );
