@@ -111,11 +111,27 @@
       setTimeout(() => $('catalogContent').scrollIntoView({behavior:'smooth', block:'start'}), 50);
     }));
   }
+  // Agrupa as capas da mesma sessão ou com o mesmo cenário na vitrine.
+  const coverGroups = {
+    expositorBranco: ['3725611', '3725617', '3747560', '3747565', '3747566', '4123994', '4123999', '4124008', '4124009', '4124014', '4124049', '4833305', '4833344', '4833363', '4833383', '4833403', '4833409', '4117166', '5181466', '5181755', '5181760', '5181776', '5181778', '5181781', '5181788', '5451663', '3725604'],
+    almofada: ['5177742', '5177747', '5177753', '5177756', '5177758', '5177762', '5177780', '5177783', '5177785', '5177787', '5177823'],
+    expositorEditorial: ['5157267', '5488014', '4096669', '4792270', '4792287', '5488015', '5488017', '5488018'],
+    joiaNoCorpo: ['5157288', '5157293', '5157295', '5157298', '5157308', '5157319', '3748966', '4081953', '4082516', '4102783', '3783910', '3783931', '4131519', '4792318', '5488016'],
+    fundoVerde: ['4611717', '3725610', '3725612', '3725614', '3725615', '4833415', '5478875', '5478876', '5478877', '5478878', '5478880', '5478881', '5478885', '5478887', '5478888', '5478890']
+  };
+  const coverOrder = ['almofada', 'expositorBranco', 'expositorEditorial', 'fundoBranco', 'joiaNoCorpo', 'fundoVerde'];
+  const coverRankByProduct = new Map(
+    coverOrder.flatMap((group, rank) => (coverGroups[group] || []).map(id => [id, rank]))
+  );
+  const defaultCoverRank = coverOrder.indexOf('fundoBranco');
+
   function filteredProducts(){
     if (!activeCategory) return [];
     const q = $('busca').value.toLowerCase().trim();
     let list = products.filter(p => p.category===activeCategory && (!q || `${p.name} ${p.description||''} ${p.sku||''}`.toLowerCase().includes(q)));
     const sort = $('sort').value;
+    if(sort==='featured') list.sort((a,b) =>
+      (coverRankByProduct.get(String(a.id)) ?? defaultCoverRank) - (coverRankByProduct.get(String(b.id)) ?? defaultCoverRank));
     if(sort==='price-asc') list.sort((a,b)=>a.price-b.price);
     if(sort==='price-desc') list.sort((a,b)=>b.price-a.price);
     if(sort==='name') list.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
