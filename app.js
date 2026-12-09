@@ -3,7 +3,7 @@
   const normalizeText = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   function storefrontCategory(product){
     const name = normalizeText(product.name);
-    if (/^pingente\b/.test(name)) return null;
+    if (/^pingente\b/.test(name) && !['003657.29', '003658.29'].includes(product.sku)) return null;
     return product.category || null;
   }
   const squarePairs = rawProducts.filter(p => p.sku === 'BRI50-M' || p.sku === 'BRI50-G');
@@ -267,6 +267,9 @@
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal(); closeCart(); closeMenu(); }});
 
   renderFeatured(); renderCategories(); updateCartUI();
+  const productSlug = new URLSearchParams(window.location.search).get('produto');
+  const linkedProduct = productSlug && products.find(product => product.slug === productSlug);
+  if (linkedProduct) openProduct(linkedProduct.id);
 })();
 
 
