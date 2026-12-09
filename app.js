@@ -34,7 +34,8 @@
   let currentProduct = null;
   const trioCatalog = {
     'NOV-14066.01': {'Par P':100, 'Par M':150, 'Par G':200, 'Trio completo':400},
-    'NOV-12151.01': {'Par P':80, 'Par M':100, 'Par G':150, 'Trio completo':300}
+    'NOV-12151.01': {'Par P':80, 'Par M':100, 'Par G':150, 'Trio completo':300},
+    'NOV-12651.01': {'Par P':50, 'Par M':70, 'Par G':90, 'Trio completo':190}
   };
   const optionsFor = product => trioCatalog[product?.sku];
   const trioPrice = (product, option) => optionsFor(product)?.[option];
