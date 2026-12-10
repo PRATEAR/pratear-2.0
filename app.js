@@ -162,6 +162,19 @@
       section.setAttribute('aria-label', 'Combine com');
       $('stockNote').after(section);
     }
+    if (['003657.29', '003658.29'].includes(product.sku)) {
+      const chain = products.find(p => p.sku === 'NOV-61002.00' && available(p));
+      section.replaceChildren();
+      section.hidden = !chain || !available(product);
+      if (section.hidden) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn';
+      button.textContent = 'Adicionar com Veneziana 45 cm · ' + brl(product.price + chain.price);
+      button.addEventListener('click', () => addPendantWithChain(product, chain));
+      section.append(button);
+      return;
+    }
     const necklaces = product.sku === aparecidaEarringSku
       ? aparecidaNecklaces.map(sku => products.find(p => p.sku === sku)).filter(p => p && available(p))
       : [];
@@ -223,6 +236,29 @@
     if(existing) existing.qty = Math.min(existing.qty + qty, stock);
     else cart.push({key,id:String(pair?.id ?? currentProduct.id),name:currentProduct.name,sku:pair?.sku ?? (currentProduct.sku||''),price:pair?.price ?? optionPrice ?? (Number(currentProduct.price)||0),image:validImage(currentProduct),variant,qty,stock});
     saveCart(); closeModal(); openCart(); showToast('Joia adicionada ao pedido.');
+  }
+
+  function addPendantWithChain(pendant, chain) {
+    const qty = Math.max(1, Math.floor(Number($('qtyInput').value) || 1));
+    const pieces = [pendant, chain].map(product => {
+      const key = String(product.id) + '::';
+      return { product, key, existing: cart.find(item => item.key === key) };
+    });
+    if (pieces.some(({product, existing}) => qty + (existing?.qty ?? 0) > product.stock)) {
+      showToast('Quantidade indisponível para a composição. Confira seu carrinho.');
+      return;
+    }
+    for (const {product, key, existing} of pieces) {
+      if (existing) {
+        existing.qty += qty;
+        existing.price = product.price;
+        existing.stock = product.stock;
+      } else {
+        cart.push({key, id:String(product.id), name:product.name, sku:product.sku,
+          price:product.price, image:validImage(product), variant:'', qty, stock:product.stock});
+      }
+    }
+    saveCart(); closeModal(); openCart(); showToast('Composição adicionada ao pedido.');
   }
 
   function cartTotal(){ return cart.reduce((sum,i)=>sum+i.price*i.qty,0); }
