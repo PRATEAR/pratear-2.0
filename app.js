@@ -33,7 +33,7 @@
   let activeCategory = null;
   let currentProduct = null;
   const trioCatalog = {
-    'NOV-12626.01': {'Par P':175, 'Par M':245, 'Par G':315, 'Trio completo':665},
+    'NOV-12626.01': {'Par P':100, 'Par M':150, 'Par G':200, 'Trio completo':400},
     'FEN-2786-ARG-CRAV': {'Par P':65, 'Par M':90, 'Par G':120, 'Trio completo':250},
     'NOV-14066.01': {'Par P':100, 'Par M':150, 'Par G':200, 'Trio completo':400},
     'NOV-12151.01': {'Par P':80, 'Par M':100, 'Par G':150, 'Trio completo':300},
