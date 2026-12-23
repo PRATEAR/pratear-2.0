@@ -201,6 +201,9 @@
     $('thumbs').querySelectorAll('img').forEach(img=>img.addEventListener('click',()=>{$('modalImage').src=img.src;}));
     const variants = optionsFor(p) ? Object.keys(optionsFor(p)) :
       (Array.isArray(p.variants) ? p.variants.filter(Boolean) : []);
+    if (normalizeText(p.category) === 'aneis' && variants.every(v => /^\d+$/.test(String(v)))) {
+      variants.sort((a, b) => Number(a) - Number(b));
+    }
     if (p.squareOptions && p.variants.length > 1) $('modalPrice').textContent = 'A partir de ' + brl(p.price);
     if (optionsFor(p)) {
       $('modalPrice').textContent = 'A partir de ' + brl(trioPrice(p, 'Par P'));
