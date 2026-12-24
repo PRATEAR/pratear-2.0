@@ -68,10 +68,16 @@
     });
 
     const variacoesPorProduto = {};
+    const estoqueCorPorProduto = Object.create(null);
     variacoes.forEach(v => {
       const id = String(v.produto_id);
       if (!variacoesPorProduto[id]) variacoesPorProduto[id] = [];
       variacoesPorProduto[id].push(String(v.valor));
+      // A cor pode ter estoque individual informado no catálogo.
+      if (String(v.nome).trim().toLowerCase() === 'cor' && v.estoque != null) {
+        if (!estoqueCorPorProduto[id]) estoqueCorPorProduto[id] = Object.create(null);
+        estoqueCorPorProduto[id][String(v.valor)] = Number(v.estoque);
+      }
     });
 
     window.PRATEAR_PRODUCTS = produtos.map(p => {
@@ -94,6 +100,10 @@
         stock: Number(p.estoque || 0),
         images: (imagensPorProduto[String(p.id)] || []).map(img => img.url),
         variants: variacoesPorProduto[String(p.id)] || [],
+        colorStock: estoqueCorPorProduto[String(p.id)] || null,
+        colorImages: Object.fromEntries(Object.keys(estoqueCorPorProduto[String(p.id)] || {}).map(cor => [cor,
+          (imagensPorProduto[String(p.id)] || []).find(img => img.texto_alternativo === 'Cor: ' + cor)?.url
+        ]).filter(([, url]) => Boolean(url))),
         aura: Boolean(p.aura),
         featured: Boolean(p.destaque)
       };
