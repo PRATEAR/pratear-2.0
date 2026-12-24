@@ -39,7 +39,8 @@
     'NOV-12151.01': {'Par P':80, 'Par M':100, 'Par G':150, 'Trio completo':300},
     'NOV-12651.01': {'Par P':50, 'Par M':70, 'Par G':90, 'Trio completo':190},
     'BRI46': {'Par P':50, 'Par M':70, 'Par G':90, 'Trio completo':190},
-    'PRT-TRIO-ARG-QUAD-261217': {'Par P':130, 'Par M':150, 'Par G':180, 'Trio completo':410}
+    'PRT-TRIO-ARG-QUAD-261217': {'Par P':130, 'Par M':150, 'Par G':180, 'Trio completo':410},
+    'PRT-TRIO-ARG-LISA-261224': {'Par P':100, 'Par M':150, 'Par G':200, 'Trio completo':400}
   };
   const optionsFor = product => trioCatalog[product?.sku];
   const trioPrice = (product, option) => optionsFor(product)?.[option];
@@ -221,13 +222,14 @@
     if (optionsFor(p)) {
       $('modalPrice').textContent = 'A partir de ' + brl(trioPrice(p, 'Par P'));
       $('modalRegular').textContent = '';
-      $('modalDesc').textContent = 'Escolha um par avulso ou o trio completo em Prata 925.';
+      $('modalDesc').textContent = p.sku === 'PRT-TRIO-ARG-LISA-261224' && p.description ? p.description : 'Escolha um par avulso ou o trio completo em Prata 925.';
     }
     $('variantField').hidden = variants.length===0;
     $('variantField').querySelector('label').textContent = p.colorStock ? 'Escolha a cor' : 'Escolha a numeração / variação';
     $('variantSelect').innerHTML = variants.length ? `<option value="">Selecione</option>${variants.map(v=>`<option value="${esc(v)}"${colorStock(p, v) === 0 ? ' disabled' : ''}>${esc(v)}${optionsFor(p) ? " · " + brl(trioPrice(p, v)) : p.squareOptions ? " · " + brl(p.squareOptions[v].price) : colorStock(p, v) === 0 ? " · Indisponível" : ""}</option>`).join('')}` : '';
     $('qtyInput').value = 1; $('qtyInput').max = Math.max(1, Number(p.stock)||1);
     $('stockNote').textContent = available(p) ? `${p.stock} unidade${Number(p.stock)===1?'':'s'} disponível${Number(p.stock)===1?'':'is'}.` : 'Produto indisponível no momento.';
+    if (p.sku === 'PRT-TRIO-ARG-LISA-261224' && available(p)) $('stockNote').textContent = Number(p.stock) === 1 ? '1 par disponível de cada tamanho. O trio usa os mesmos pares.' : `${p.stock} pares disponíveis de cada tamanho.`;
     $('addToCart').disabled = !available(p); $('addToCart').textContent = available(p) ? 'Adicionar ao carrinho' : 'Indisponível';
     renderAparecidaSuggestions(p);
     $('modal').classList.add('open'); openOverlay();
